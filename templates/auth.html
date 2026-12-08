@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>__TITLE__ | SmartPort</title>
+    <link rel="stylesheet" href="/auth.css" />
+  </head>
+  <body>
+    <main class="auth-shell">
+      <a class="brand" href="/login" aria-label="SmartPort Operations Center">
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <span class="brand-copy"><strong>SmartPort</strong><small>Operations Center</small></span>
+      </a>
+
+      <section class="auth-content" aria-labelledby="auth-title">
+        <p class="eyebrow">PORT OPERATIONS · SECURE ACCESS</p>
+        <h1 id="auth-title">__HEADING__</h1>
+        <p class="intro">__INTRO__</p>
+        __NOTICE__
+
+        <form class="auth-form" method="post" action="__ACTION__">
+          <input type="hidden" name="csrf_token" value="__CSRF__" />
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" value="__USERNAME__" minlength="3" maxlength="32" autocomplete="username" required autofocus />
+
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" minlength="__PASSWORD_MIN__" maxlength="128" autocomplete="__PASSWORD_AUTOCOMPLETE__" required />
+          __CONFIRM_FIELD__
+
+          <button class="submit-button" type="submit">__BUTTON__</button>
+        </form>
+
+        __ACCOUNT_LINK__
+        <p class="auth-footnote">Akses hanya untuk personel yang berwenang.</p>
+      </section>
+    </main>
+  </body>
+</html>

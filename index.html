@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartPort Monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/styles.css?v=10" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="SmartPort home">
+          <div class="brand-mark" aria-hidden="true">SP</div>
+          <div>
+            <div class="brand-name">SmartPort</div>
+            <div class="brand-sub">Operations Center</div>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Main menu">
+          <a class="active" href="#overview" data-page="overview" aria-current="page">Dashboard</a>
+          <a href="#berths" data-page="berths">Berths</a>
+          <a href="#yard" data-page="yard">Yard</a>
+          <a href="#gate" data-page="gate">Gate</a>
+          <a href="#operations" data-page="operations">Operations</a>
+          <a href="#devices" data-page="devices">Devices</a>
+          <a href="#exceptions" data-page="exceptions">Exceptions</a>
+          <a href="#ocr" data-page="ocr">OCR</a>
+          <a href="#drone" data-page="drone">Drone</a>
+          <a href="#rtg" data-page="rtg">RTG</a>
+          <a href="#agv" data-page="agv">AGV</a>
+          <a href="#admin" data-page="admin" data-admin-only hidden>Admin</a>
+        </nav>
+
+        <div class="top-actions">
+          <div class="status-pill demo-status"><span class="status-dot"></span> Demo data</div>
+          <div class="user-box">
+            <div class="avatar" aria-hidden="true">PT</div>
+            <div>
+              <strong id="currentUsername">Operator</strong>
+              <small id="portClock">--:--</small>
+            </div>
+            <form class="logout-form" action="/logout" method="post">
+              <input id="logoutCsrf" type="hidden" name="csrf_token" value="" />
+              <button class="logout-button" type="submit" aria-label="Keluar dari SmartPort">Keluar</button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="dashboard">
+        <section id="page-heading" class="page-heading" hidden aria-live="polite">
+          <p class="panel-kicker">SmartPort Operations</p>
+          <h1 id="page-title"></h1>
+          <p id="page-description"></p>
+        </section>
+
+        <section class="hero dashboard-hero" data-pages="overview">
+          <div class="hero-copy">
+            <p class="eyebrow">Harapan Indah Port · Prototype</p>
+            <h1>Dashboard Operasional</h1>
+            <p>Ringkasan simulasi terminal. Status ini bukan data perangkat pelabuhan secara langsung.</p>
+          </div>
+        </section>
+
+        <section class="stats-grid" data-pages="overview">
+          <article class="stat-card panel">
+            <div class="stat-topline">
+              <span>Berth Occupancy</span>
+              <span class="trend up">+8.4%</span>
+            </div>
+            <div class="stat-value">84%</div>
+            <div class="mini-meter">
+              <span style="width: 84%"></span>
+            </div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline">
+              <span>Vessels in Port</span>
+              <span class="trend neutral">12</span>
+            </div>
+            <div class="stat-value">14</div>
+            <div class="mini-label">7 berlabuh / 5 standby</div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline">
+              <span>Gate Throughput</span>
+              <span class="trend up">+14%</span>
+            </div>
+            <div class="stat-value">1,248</div>
+            <div class="mini-label">truck / 24 jam</div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline">
+              <span>Yard Utilization</span>
+              <span class="trend down">-3.1%</span>
+            </div>
+            <div class="stat-value">67%</div>
+            <div class="mini-meter">
+              <span style="width: 67%"></span>
+            </div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline"><span>Container in Yard</span><span class="trend neutral">Demo</span></div>
+            <div id="kpiContainers" class="stat-value">8,452</div>
+            <div class="mini-label">container · simulasi</div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline"><span>Active Exceptions</span><span class="trend down">Perlu tinjau</span></div>
+            <div id="kpiExceptions" class="stat-value">2</div>
+            <div class="mini-label">belum diselesaikan</div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline"><span>Equipment Availability</span><span class="trend up">Demo</span></div>
+            <div id="kpiEquipment" class="stat-value">100%</div>
+            <div class="mini-label">heartbeat perangkat simulasi</div>
+          </article>
+
+          <article class="stat-card panel">
+            <div class="stat-topline"><span>Avg Gate Turnaround</span><span class="trend neutral">Demo</span></div>
+            <div id="kpiTurnaround" class="stat-value">8.4 min</div>
+            <div class="mini-label">nilai contoh</div>
+          </article>
+        </section>
+
+        <section id="terminal-plan" class="terminal-plan panel" data-pages="overview berths yard gate rtg" aria-labelledby="plan-title">
+          <div class="plan-heading">
+            <div>
+              <p class="panel-kicker">Terminal layout · 35 ha</p>
+              <h2 id="plan-title">Denah Operasional</h2>
+            </div>
+            <div class="plan-summary">
+              <span><i class="map-key live-key"></i>Live operation <strong>11</strong></span>
+              <span><i class="map-key blueprint-key"></i>Blueprint <strong>15</strong></span>
+            </div>
+          </div>
+
+          <div class="plan-toolbar">
+            <div class="zone-filters" role="group" aria-label="Filter zona terminal">
+              <button class="zone-filter active" type="button" data-map-filter="all" aria-pressed="true">Semua zona</button>
+              <button class="zone-filter" type="button" data-map-filter="gate" aria-pressed="false">Gate</button>
+              <button class="zone-filter" type="button" data-map-filter="yard" aria-pressed="false">Yard &amp; CFS</button>
+              <button class="zone-filter" type="button" data-map-filter="reefer" aria-pressed="false">Reefer</button>
+              <button class="zone-filter" type="button" data-map-filter="berth" aria-pressed="false">Dermaga</button>
+            </div>
+            <span class="plan-north" aria-label="Arah utara">N <span aria-hidden="true">↑</span></span>
+          </div>
+
+          <div class="plan-layout">
+            <div class="blueprint-frame">
+              <div class="blueprint-meta">
+                <span>Harapan Indah Port <span class="meta-divider">/</span> Rencana area terminal</span>
+                <span>UTM · zona 48S</span>
+              </div>
+              <div class="terminal-blueprint" aria-label="Denah zona operasional Harapan Indah Port">
+                <div class="waterfront map-zone" data-zone="berth">
+                  <span class="water-label">ALUR PELAYARAN</span>
+                  <div class="berth-strip">
+                    <button class="berth-card map-select" type="button" data-zone="berth" data-name="Dermaga 1" data-status="Kapal sandar" data-description="MV Oceanic · kegiatan bongkar muat aktif">
+                      <span>Dermaga 1</span><strong>MV Oceanic</strong>
+                    </button>
+                    <button class="berth-card map-select" type="button" data-zone="berth" data-name="Dermaga 2" data-status="Siap operasi" data-description="Slot dermaga tersedia untuk jadwal berikutnya">
+                      <span>Dermaga 2</span><strong>Siap sandar</strong>
+                    </button>
+                    <button class="berth-card map-select" type="button" data-zone="berth" data-name="Dermaga 3" data-status="Kapal sandar" data-description="MV North Star · estimasi selesai 14:30">
+                      <span>Dermaga 3</span><strong>MV North Star</strong>
+                    </button>
+                    <button class="berth-card map-select" type="button" data-zone="berth" data-name="Dermaga 4" data-status="Dalam penjadwalan" data-description="Jadwal kedatangan kapal berikutnya pukul 16:10">
+                      <span>Dermaga 4</span><strong>16:10 · ETA</strong>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="plan-zone gate-zone map-zone" data-zone="gate">
+                  <span class="zone-caption">01 / GATE &amp; AKSES</span>
+                  <button class="facility-block map-select" type="button" data-zone="gate" data-name="Gate utama" data-status="3 dari 4 lajur aktif" data-description="OCR dan pemeriksaan kendaraan berjalan normal">
+                    <span class="facility-symbol">G</span>
+                    <span><strong>Gate utama</strong><small>OCR · weighbridge</small></span>
+                    <b class="facility-count">12 antre</b>
+                  </button>
+                  <button class="facility-block map-select" type="button" data-zone="gate" data-name="Area pemeriksaan" data-status="Aktif" data-description="Pemeriksaan dokumen dan inspeksi kendaraan">
+                    <span class="facility-symbol">QC</span>
+                    <span><strong>Pemeriksaan</strong><small>Customs · security</small></span>
+                  </button>
+                </div>
+
+                <div class="plan-zone admin-zone map-zone" data-zone="yard">
+                  <span class="zone-caption">02 / OPERASI &amp; LOGISTIK</span>
+                  <button class="facility-block map-select" type="button" data-zone="yard" data-name="Kantor operasi" data-status="Online" data-description="Pusat koordinasi kegiatan terminal">
+                    <span class="facility-symbol">OP</span>
+                    <span><strong>Kantor operasi</strong><small>Control &amp; dispatch</small></span>
+                  </button>
+                  <button class="facility-block map-select" type="button" data-zone="yard" data-name="Rail siding" data-status="Tidak ada jadwal aktif" data-description="Area jalur dan transfer kargo kereta">
+                    <span class="facility-symbol">R</span>
+                    <span><strong>Rail siding</strong><small>Transfer kargo</small></span>
+                  </button>
+                  <div class="yard-zone">
+                    <span class="zone-caption">CONTAINER YARD</span>
+                    <div class="yard-slots">
+                      <button class="yard-slot map-select" type="button" data-zone="yard" data-name="Yard A1" data-status="82% terisi" data-description="RTG-07 aktif · 18 kontainer menunggu inspeksi">A1<small>82%</small></button>
+                      <button class="yard-slot map-select selected" type="button" data-zone="yard" data-name="Yard B2" data-status="67% terisi" data-description="RTG-09 mengangkat CRTU-119901 · verifikasi drone aktif">B2<small>67%</small></button>
+                      <button class="yard-slot map-select" type="button" data-zone="yard" data-name="Yard B3" data-status="74% terisi" data-description="Blok ekspor · pemindaian terakhir 2 menit lalu">B3<small>74%</small></button>
+                      <button class="yard-slot map-select" type="button" data-zone="yard" data-name="Yard C1" data-status="51% terisi" data-description="Kapasitas tersedia untuk penempatan kontainer">C1<small>51%</small></button>
+                      <button class="yard-slot map-select" type="button" data-zone="yard" data-name="Yard C2" data-status="91% terisi" data-description="Kepadatan tinggi · perlu koordinasi penempatan">C2<small>91%</small></button>
+                      <button class="yard-slot map-select" type="button" data-zone="yard" data-name="Yard D1" data-status="63% terisi" data-description="Blok impor · 2 unit RTG beroperasi">D1<small>63%</small></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="plan-zone reefer-zone map-zone" data-zone="reefer">
+                  <span class="zone-caption">03 / REEFER &amp; CFS</span>
+                  <button class="facility-block map-select" type="button" data-zone="reefer" data-name="Reefer yard" data-status="28 dari 36 plug terpakai" data-description="Suhu dan daya terpantau pada seluruh slot aktif">
+                    <span class="facility-symbol">RF</span>
+                    <span><strong>Reefer yard</strong><small>28 plug aktif</small></span>
+                  </button>
+                  <button class="facility-block map-select" type="button" data-zone="reefer" data-name="CFS" data-status="Operasional" data-description="Container freight station · area konsolidasi kargo">
+                    <span class="facility-symbol">CFS</span>
+                    <span><strong>CFS</strong><small>Stuffing · stripping</small></span>
+                  </button>
+                  <div class="drone-marker" aria-label="Drone A-01 sedang memindai yard">DRONE A-01 <span>● Scan aktif</span></div>
+                </div>
+
+                <div class="service-road"><span>JALUR INTERNAL · SIRKULASI KENDARAAN</span></div>
+              </div>
+              <div class="blueprint-footer"><span>Denah konseptual untuk monitoring operasional</span><span>Data ilustrasi · bukan peta ukur resmi</span></div>
+            </div>
+
+            <aside class="plan-inspector panel" aria-labelledby="inspector-title" aria-live="polite">
+              <div class="inspector-heading">
+                <div>
+                  <p class="panel-kicker">Detail area</p>
+                  <h3 id="inspector-title">Yard B2</h3>
+                </div>
+                <span class="inspector-indicator">Live</span>
+              </div>
+              <div class="inspector-status"><span class="status-dot"></span><span id="inspector-status">67% terisi</span></div>
+              <p id="inspector-description" class="inspector-description">RTG-09 mengangkat CRTU-119901 · verifikasi drone aktif</p>
+              <div class="inspector-divider"></div>
+              <dl class="inspector-data">
+                <div><dt>RTG aktif</dt><dd>RTG-09</dd></div>
+                <div><dt>Kontainer</dt><dd>CRTU-119901</dd></div>
+                <div><dt>Posisi target</dt><dd>Row 03 · Col 09</dd></div>
+                <div><dt>Verifikasi drone</dt><dd class="verification-ok">Sesuai</dd></div>
+              </dl>
+              <a class="inspector-link" href="#vision-monitoring">Buka monitoring RTG <span aria-hidden="true">→</span></a>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel gate-panel" data-pages="overview gate">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Automation</p>
+              <h2>Gate Operations</h2>
+            </div>
+            <button class="ghost">Queue</button>
+          </div>
+          <div id="gateList" class="lane-list"></div>
+        </section>
+
+        <section class="dashboard-feed-grid" data-pages="overview">
+          <div class="panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">Gate activity</p><h2>Aktivitas Lajur</h2></div>
+              <span class="simulation-badge">SIMULASI</span>
+            </div>
+            <div id="dashboardGateActivity" class="gate-activity-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">Event stream</p><h2>Live Operation Feed</h2></div>
+              <span class="simulation-badge">SIMULASI</span>
+            </div>
+            <div id="dashboardEventFeed" class="event-feed" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="content-grid secondary-grid" data-pages="yard">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Logistics</p>
+                <h2>Yard Utilization</h2>
+              </div>
+            </div>
+
+            <div id="yardBars" class="yard-bars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Performance</p>
+                <h2>Cranes</h2>
+              </div>
+            </div>
+
+            <div class="gauge-grid">
+              <div class="gauge-card">
+                <div class="gauge" data-value="87" style="--value: 87%">
+                  <span>87%</span>
+                </div>
+                <label>Crane 1</label>
+              </div>
+              <div class="gauge-card">
+                <div class="gauge" data-value="76" style="--value: 76%">
+                  <span>76%</span>
+                </div>
+                <label>Crane 2</label>
+              </div>
+              <div class="gauge-card">
+                <div class="gauge" data-value="93" style="--value: 93%">
+                  <span>93%</span>
+                </div>
+                <label>Crane 3</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="yard-container-panel panel" data-pages="yard">
+          <div class="panel-header">
+            <div><p class="panel-kicker">Container lookup</p><h2>Container Yard Verification</h2></div>
+            <span class="simulation-badge">SIMULASI DRONE</span>
+          </div>
+          <form id="containerSearchForm" class="container-search">
+            <label class="visually-hidden" for="containerSearch">Cari nomor container atau lokasi</label>
+            <input id="containerSearch" type="search" placeholder="Cari container / lokasi" />
+            <button class="secondary" type="submit">Cari</button>
+          </form>
+          <div class="yard-container-layout">
+            <div id="containerList" class="container-list" aria-live="polite"></div>
+            <div id="containerDetail" class="container-detail">
+              <p class="empty-state">Pilih container untuk melihat planned dan detected location.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="vision-monitoring" class="vision-grid" data-pages="ocr drone rtg">
+          <div class="panel" data-pages="ocr">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Vision automation</p>
+                <h2>OCR Camera Feed</h2>
+              </div>
+              <button class="ghost">Live Scan</button>
+            </div>
+
+            <div id="ocrList" class="ocr-list"></div>
+            <div class="subpanel-heading"><span>Riwayat pembacaan terakhir</span><span class="simulation-badge">DEMO</span></div>
+            <div id="ocrEventHistory" class="ocr-event-history" aria-live="polite"></div>
+          </div>
+
+          <div class="panel" data-pages="drone">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Autonomous inspection</p>
+                <h2>Drone Yard Scan</h2>
+              </div>
+              <button class="ghost">Track</button>
+            </div>
+
+            <div id="droneList" class="drone-list"></div>
+            <div class="drone-mission-summary">
+              <div class="drone-top"><strong>Mission #024 · Yard Block A</strong><span class="drone-state active">In progress</span></div>
+              <div class="drone-meta"><span>Container scan: 124 / 180</span><span>69%</span></div>
+              <div class="progress"><span style="width: 69%"></span></div>
+              <small>Mission dan telemetry merupakan data simulasi.</small>
+            </div>
+          </div>
+
+          <div class="panel" data-pages="rtg">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Container verification</p>
+                <h2>RTG Lift Check</h2>
+              </div>
+              <button class="ghost">Verify</button>
+            </div>
+
+            <div id="rtgList" class="rtg-list"></div>
+          </div>
+        </section>
+
+        <section class="agv-monitor panel" data-pages="agv" aria-labelledby="agv-title">
+          <div class="panel-header agv-heading">
+            <div>
+              <p class="panel-kicker">Stevedoring · Ship-to-shore transfer</p>
+              <h2 id="agv-title">Armada AGV</h2>
+            </div>
+            <span class="simulation-badge">DATA SIMULASI</span>
+          </div>
+
+          <div class="agv-flow" aria-label="Alur pemindahan kontainer">
+            <div><span class="agv-flow-number">01</span><strong>Quay crane</strong><small>Kontainer diangkat dari kapal</small></div>
+            <span class="agv-flow-arrow" aria-hidden="true">→</span>
+            <div class="agv-flow-current"><span class="agv-flow-number">02</span><strong>AGV transfer</strong><small>Perjalanan dermaga ke yard</small></div>
+            <span class="agv-flow-arrow" aria-hidden="true">→</span>
+            <div><span class="agv-flow-number">03</span><strong>Yard crane</strong><small>Kontainer ditempatkan di blok</small></div>
+          </div>
+
+          <div class="agv-summary" aria-live="polite">
+            <div><small>Unit terpantau</small><strong id="agvFleetCount">0</strong></div>
+            <div><small>Tugas berjalan</small><strong id="agvActiveCount">0</strong></div>
+            <div><small>Menunggu transfer</small><strong id="agvWaitingCount">0</strong></div>
+            <div><small>Perlu perhatian</small><strong id="agvAlertCount">0</strong></div>
+          </div>
+
+          <div class="agv-toolbar">
+            <label class="agv-search-label" for="agvSearch">Cari unit atau kontainer</label>
+            <input id="agvSearch" type="search" placeholder="Contoh: AGV-01 atau MSCU..." autocomplete="off" />
+            <label class="agv-filter-label" for="agvStatusFilter">Status</label>
+            <select id="agvStatusFilter">
+              <option value="all">Semua status</option>
+              <option value="moving">Berjalan</option>
+              <option value="loading">Muat di dermaga</option>
+              <option value="unloading">Bongkar di yard</option>
+              <option value="waiting">Menunggu</option>
+              <option value="alert">Perlu perhatian</option>
+            </select>
+          </div>
+
+          <div class="agv-table-scroll">
+            <table class="agv-table">
+              <thead>
+                <tr>
+                  <th scope="col">Unit / kondisi</th>
+                  <th scope="col">Tugas &amp; kontainer</th>
+                  <th scope="col">Rute</th>
+                  <th scope="col">Baterai</th>
+                  <th scope="col">Progres</th>
+                  <th scope="col">Pembaruan</th>
+                </tr>
+              </thead>
+              <tbody id="agvTableBody"></tbody>
+            </table>
+            <p id="agvEmptyState" class="empty-state" hidden>Tidak ada unit yang cocok dengan pencarian.</p>
+          </div>
+          <p class="agv-footnote">Status, lokasi, dan telemetry pada panel ini adalah data ilustrasi, bukan koneksi langsung ke AGV.</p>
+        </section>
+
+        <section class="table-grid" data-pages="overview berths">
+          <div class="panel" data-pages="berths">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Vessel activity</p>
+                <h2>Live Berth Schedule</h2>
+              </div>
+            </div>
+
+            <table class="vessel-table">
+              <thead>
+                <tr>
+                  <th>Vessel</th>
+                  <th>Berth</th>
+                  <th>ETA</th>
+                  <th>Status</th>
+                  <th>Load</th>
+                </tr>
+              </thead>
+              <tbody id="vesselTable"></tbody>
+            </table>
+          </div>
+
+          <div class="panel alert-panel" data-pages="overview">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Alerts</p>
+                <h2>Operational Events</h2>
+              </div>
+            </div>
+
+            <ul id="alertList" class="alert-list"></ul>
+          </div>
+        </section>
+
+        <section class="berth-timeline-panel panel" data-pages="berths">
+          <div class="panel-header">
+            <div><p class="panel-kicker">Vessel call</p><h2>Berth 01 · MV Ocean Star</h2></div>
+            <span class="simulation-badge">DATA SIMULASI</span>
+          </div>
+          <div class="berth-facts">
+            <div><small>Shipping line</small><strong>Oceanic Lines</strong></div>
+            <div><small>IMO</small><strong>9321483</strong></div>
+            <div><small>ETA / ETB</small><strong>16:30 / 16:45</strong></div>
+            <div><small>ETD</small><strong>23:45</strong></div>
+            <div><small>Berth occupancy</small><strong>84%</strong></div>
+            <div><small>Crane productivity</small><strong>28 moves / jam</strong></div>
+          </div>
+          <ol class="vessel-timeline">
+            <li class="complete"><time>16:30</time><span>ETA · Kapal tiba</span></li>
+            <li class="complete"><time>16:45</time><span>ETB · Kapal sandar</span></li>
+            <li class="current"><time>17:00</time><span>Bongkar muat berlangsung</span></li>
+            <li><time>23:00</time><span>Operasi selesai</span></li>
+            <li><time>23:45</time><span>ETD · Kapal berangkat</span></li>
+          </ol>
+        </section>
+
+        <section class="gate-detail-grid" data-pages="gate operations">
+          <div class="panel">
+            <div class="panel-header"><div><p class="panel-kicker">Gate automation</p><h2>Transaksi Truk</h2></div><span class="simulation-badge">SIMULASI</span></div>
+            <div class="table-scroll">
+              <table class="vessel-table">
+                <thead><tr><th>Waktu</th><th>Lajur</th><th>Truk</th><th>Container</th><th>RFID</th><th>OCR</th><th>WIM</th><th>Keputusan</th></tr></thead>
+                <tbody id="gateTransactionTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><p class="panel-kicker">TMS / booking</p><h2>Appointments</h2></div></div>
+            <div id="appointmentList" class="appointment-list"></div>
+          </div>
+        </section>
+
+        <section class="operations-panel panel" data-pages="operations">
+          <div class="panel-header"><div><p class="panel-kicker">Truck, driver &amp; booking</p><h2>Operations / TMS</h2></div><span class="simulation-badge">DATA SIMULASI</span></div>
+          <div class="operations-summary">
+            <div><small>Appointments hari ini</small><strong id="appointmentCount">0</strong></div>
+            <div><small>Truck terdaftar demo</small><strong id="truckCount">0</strong></div>
+            <div><small>Transaksi gate demo</small><strong id="transactionCount">0</strong></div>
+          </div>
+          <div class="table-scroll">
+            <table class="vessel-table">
+              <thead><tr><th>Appointment</th><th>Truck</th><th>Driver</th><th>Container</th><th>Jadwal</th><th>Status</th></tr></thead>
+              <tbody id="operationsAppointmentTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="ops-grid" data-pages="devices">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Heartbeat monitor</p>
+                <h2>Device Health</h2>
+              </div>
+              <span class="simulation-badge">SIMULASI</span>
+            </div>
+            <div id="deviceHealthList" class="device-list" aria-live="polite"></div>
+          </div>
+
+          <div class="panel simulator-panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Integration layer</p>
+                <h2>Event Simulator</h2>
+              </div>
+            </div>
+            <p class="panel-description">Kirim event contoh untuk menguji health perangkat dan alur exception. Tidak mengirim perintah ke hardware.</p>
+            <label for="eventSimulator">Jenis event</label>
+            <select id="eventSimulator">
+              <option value="device.heartbeat">Device heartbeat</option>
+              <option value="device.offline">Device offline</option>
+              <option value="gate.truck_entered">Gate truck entered</option>
+              <option value="container.position_mismatch">Container position mismatch</option>
+              <option value="gate.validation_failed">Gate validation failed</option>
+              <option value="wim.weight_discrepancy">WIM weight discrepancy</option>
+              <option value="container.position_verified">Container position verified</option>
+              <option value="rtg.container_moved">RTG container moved</option>
+              <option value="ocr.read">OCR read</option>
+            </select>
+            <button id="sendDemoEvent" class="secondary" type="button">Kirim event simulasi</button>
+            <p id="eventSimulatorMessage" class="inline-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel exceptions-panel" data-pages="exceptions">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Exception center</p>
+              <h2>Operational Exceptions</h2>
+            </div>
+            <span class="simulation-badge">EVENT SIMULASI</span>
+          </div>
+          <div id="exceptionList" class="exception-list" aria-live="polite"></div>
+        </section>
+
+        <section class="admin-grid" data-pages="admin">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Access control</p>
+                <h2>Pengguna &amp; Persetujuan</h2>
+              </div>
+            </div>
+            <div id="adminUserList" class="admin-user-list" aria-live="polite"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Traceability</p>
+                <h2>Audit Log</h2>
+              </div>
+            </div>
+            <div id="adminAuditList" class="audit-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/assets/app.js?v=10"></script>
+  </body>
+</html>
